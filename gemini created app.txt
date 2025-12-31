@@ -1,0 +1,369 @@
+import React, { useState, useEffect } from 'react';
+import { Search, Download, Users, BarChart2, Globe, Linkedin, Mail, Phone, Facebook, Twitter, Shield, Activity, Database, Zap } from 'lucide-react';
+
+// --- Mock Data Generator (Simulating Backend/Scraping Logic) ---
+const generateMockResults = (keyword, location, count = 5) => {
+  const industries = ['Tech', 'Retail', 'Consulting', 'Health', 'Finance'];
+  const results = [];
+  
+  for (let i = 0; i < count; i++) {
+    const businessName = `${keyword} ${['Solutions', 'Inc', 'Group', 'Partners', 'Systems'][Math.floor(Math.random() * 5)]}`;
+    const domain = businessName.toLowerCase().replace(/\s/g, '') + '.com';
+    const first = ['Sarah', 'John', 'Michael', 'Jessica', 'David'][Math.floor(Math.random() * 5)];
+    const last = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones'][Math.floor(Math.random() * 5)];
+    
+    results.push({
+      id: Math.random().toString(36).substr(2, 9),
+      name: businessName,
+      location: location,
+      website: `https://www.${domain}`,
+      email: `contact@${domain}`,
+      decisionMaker: `${first} ${last}`,
+      linkedin: `linkedin.com/in/${first.toLowerCase()}-${last.toLowerCase()}`,
+      phone: `+1 (555) ${Math.floor(Math.random() * 900) + 100}-${Math.floor(Math.random() * 9000) + 1000}`,
+      socials: {
+        facebook: `facebook.com/${businessName.replace(/\s/g, '')}`,
+        twitter: `@${businessName.replace(/\s/g, '')}`
+      },
+      status: 'Enriched',
+      confidence: Math.floor(Math.random() * 20) + 80 // 80-99%
+    });
+  }
+  return results;
+};
+
+// --- Components ---
+
+const Navbar = ({ activeTab, setActiveTab }) => (
+  <div className="w-64 bg-slate-900 text-slate-300 flex flex-col h-screen fixed left-0 top-0 border-r border-slate-800">
+    <div className="p-6 flex items-center space-x-2 text-emerald-400 font-bold text-xl tracking-tighter">
+      <Zap size={24} />
+      <span>LEAD.OS</span>
+    </div>
+    
+    <nav className="flex-1 px-4 space-y-2 mt-4">
+      <button 
+        onClick={() => setActiveTab('search')}
+        className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${activeTab === 'search' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'hover:bg-slate-800'}`}
+      >
+        <Search size={18} />
+        <span>Finder</span>
+      </button>
+      <button 
+        onClick={() => setActiveTab('results')}
+        className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${activeTab === 'results' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'hover:bg-slate-800'}`}
+      >
+        <Database size={18} />
+        <span>Data Results</span>
+      </button>
+      <button 
+        onClick={() => setActiveTab('admin')}
+        className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${activeTab === 'admin' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'hover:bg-slate-800'}`}
+      >
+        <Shield size={18} />
+        <span>Admin</span>
+      </button>
+    </nav>
+
+    <div className="p-4 border-t border-slate-800">
+      <div className="flex items-center space-x-3 px-4 py-2 bg-slate-800 rounded-lg">
+        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+        <span className="text-xs font-mono text-slate-400">API: ONLINE</span>
+      </div>
+    </div>
+  </div>
+);
+
+const SearchModule = ({ onSearch, isSearching }) => {
+  const [keyword, setKeyword] = useState('');
+  const [location, setLocation] = useState('');
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (keyword && location) onSearch(keyword, location);
+  };
+
+  return (
+    <div className="max-w-2xl mx-auto mt-20">
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 shadow-2xl">
+        <h2 className="text-2xl font-bold text-white mb-2">Lead Extraction Engine</h2>
+        <p className="text-slate-400 mb-8">Enter target parameters to initiate data enrichment sequence.</p>
+        
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-2">
+            <label className="text-xs font-mono text-emerald-400 uppercase tracking-widest">Target Keyword / Niche</label>
+            <input 
+              type="text" 
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              placeholder="e.g. Dental Clinics, SaaS Startups, HVAC"
+              className="w-full bg-slate-800 border border-slate-700 text-white rounded-lg p-4 focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all placeholder:text-slate-600"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-mono text-emerald-400 uppercase tracking-widest">Geographic Target</label>
+            <input 
+              type="text" 
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              placeholder="e.g. Austin TX, London, Remote"
+              className="w-full bg-slate-800 border border-slate-700 text-white rounded-lg p-4 focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all placeholder:text-slate-600"
+            />
+          </div>
+
+          <button 
+            type="submit" 
+            disabled={isSearching}
+            className={`w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-4 rounded-lg transition-all flex items-center justify-center space-x-2 ${isSearching ? 'opacity-75 cursor-not-allowed' : ''}`}
+          >
+            {isSearching ? (
+              <>
+                <Activity className="animate-spin" />
+                <span>ENRICHING DATA...</span>
+              </>
+            ) : (
+              <>
+                <Search size={20} />
+                <span>INITIATE SEARCH</span>
+              </>
+            )}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const ResultsTable = ({ data, onExport }) => {
+  if (!data || data.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[60vh] text-slate-500">
+        <Database size={48} className="mb-4 opacity-20" />
+        <p>No data extracted yet. Initiate a search to populate the table.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center bg-slate-900 p-4 rounded-lg border border-slate-800">
+        <div>
+          <h3 className="text-white font-bold">{data.length} Leads Found</h3>
+          <p className="text-xs text-slate-400 font-mono">SOURCE: PUBLIC REGISTRIES</p>
+        </div>
+        <button 
+          onClick={onExport}
+          className="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 px-4 py-2 rounded-lg flex items-center space-x-2 transition-all text-sm font-bold"
+        >
+          <Download size={16} />
+          <span>EXPORT CSV</span>
+        </button>
+      </div>
+
+      <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden overflow-x-auto">
+        <table className="w-full text-left text-sm text-slate-400">
+          <thead className="bg-slate-950 text-emerald-500 font-mono uppercase text-xs">
+            <tr>
+              <th className="p-4 font-bold tracking-wider">Business</th>
+              <th className="p-4 font-bold tracking-wider">Decision Maker</th>
+              <th className="p-4 font-bold tracking-wider">Contact</th>
+              <th className="p-4 font-bold tracking-wider">Socials</th>
+              <th className="p-4 font-bold tracking-wider">Confidence</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-800">
+            {data.map((row) => (
+              <tr key={row.id} className="hover:bg-slate-800/50 transition-colors">
+                <td className="p-4">
+                  <div className="font-bold text-white">{row.name}</div>
+                  <div className="text-xs flex items-center space-x-1 mt-1">
+                    <Globe size={10} />
+                    <a href={row.website} className="hover:text-emerald-400 transition-colors truncate max-w-[150px]">{row.website}</a>
+                  </div>
+                  <div className="text-xs mt-1">{row.location}</div>
+                </td>
+                <td className="p-4">
+                  <div className="text-white">{row.decisionMaker}</div>
+                  <a href={`https://${row.linkedin}`} target="_blank" rel="noreferrer" className="text-xs text-blue-400 hover:text-blue-300 flex items-center space-x-1 mt-1">
+                    <Linkedin size={10} />
+                    <span>View Profile</span>
+                  </a>
+                </td>
+                <td className="p-4">
+                  <div className="flex items-center space-x-2 mb-1">
+                    <Mail size={12} className="text-slate-500" />
+                    <span className="truncate max-w-[150px]">{row.email}</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Phone size={12} className="text-slate-500" />
+                    <span>{row.phone}</span>
+                  </div>
+                </td>
+                <td className="p-4">
+                  <div className="flex space-x-2">
+                    <a href={`https://${row.socials.facebook}`} target="_blank" rel="noreferrer" className="p-1.5 bg-slate-800 rounded hover:bg-blue-600 hover:text-white transition-all">
+                      <Facebook size={14} />
+                    </a>
+                    <a href={`https://${row.socials.twitter}`} target="_blank" rel="noreferrer" className="p-1.5 bg-slate-800 rounded hover:bg-sky-500 hover:text-white transition-all">
+                      <Twitter size={14} />
+                    </a>
+                  </div>
+                </td>
+                <td className="p-4">
+                  <div className="flex items-center space-x-2">
+                    <div className="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                      <div className="h-full bg-emerald-500" style={{ width: `${row.confidence}%` }}></div>
+                    </div>
+                    <span className="text-xs font-mono">{row.confidence}%</span>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+const AdminDashboard = ({ stats }) => (
+  <div className="space-y-6">
+    <h2 className="text-2xl font-bold text-white mb-6">System Status</h2>
+    
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="bg-slate-900 p-6 rounded-xl border border-slate-800">
+        <div className="flex justify-between items-start mb-4">
+          <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-400">
+            <Activity size={24} />
+          </div>
+          <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded">OPERATIONAL</span>
+        </div>
+        <div className="text-3xl font-bold text-white mb-1">{stats.totalSearches}</div>
+        <div className="text-sm text-slate-500">Total API Queries</div>
+      </div>
+
+      <div className="bg-slate-900 p-6 rounded-xl border border-slate-800">
+        <div className="flex justify-between items-start mb-4">
+          <div className="p-2 bg-blue-500/10 rounded-lg text-blue-400">
+            <Users size={24} />
+          </div>
+          <span className="text-xs font-mono text-slate-400">LIFETIME</span>
+        </div>
+        <div className="text-3xl font-bold text-white mb-1">{stats.leadsGenerated}</div>
+        <div className="text-sm text-slate-500">Total Leads Extracted</div>
+      </div>
+
+      <div className="bg-slate-900 p-6 rounded-xl border border-slate-800">
+        <div className="flex justify-between items-start mb-4">
+          <div className="p-2 bg-purple-500/10 rounded-lg text-purple-400">
+            <BarChart2 size={24} />
+          </div>
+          <span className="text-xs font-mono text-slate-400">LAST 24H</span>
+        </div>
+        <div className="text-3xl font-bold text-white mb-1">98.2%</div>
+        <div className="text-sm text-slate-500">Enrichment Success Rate</div>
+      </div>
+    </div>
+
+    <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+      <h3 className="text-lg font-bold text-white mb-4">API Token Usage</h3>
+      <div className="space-y-4">
+        <div>
+          <div className="flex justify-between text-sm mb-2">
+            <span className="text-slate-400">Google Places API</span>
+            <span className="text-white">1,240 / 5,000</span>
+          </div>
+          <div className="w-full bg-slate-800 rounded-full h-2">
+            <div className="bg-blue-500 h-2 rounded-full" style={{ width: '25%' }}></div>
+          </div>
+        </div>
+        <div>
+          <div className="flex justify-between text-sm mb-2">
+            <span className="text-slate-400">Hunter.io (Email)</span>
+            <span className="text-white">850 / 1,000</span>
+          </div>
+          <div className="w-full bg-slate-800 rounded-full h-2">
+            <div className="bg-yellow-500 h-2 rounded-full" style={{ width: '85%' }}></div>
+          </div>
+        </div>
+        <div>
+          <div className="flex justify-between text-sm mb-2">
+            <span className="text-slate-400">Proxy Rotation</span>
+            <span className="text-white">Optimal</span>
+          </div>
+          <div className="w-full bg-slate-800 rounded-full h-2">
+            <div className="bg-emerald-500 h-2 rounded-full" style={{ width: '95%' }}></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// --- Main App Component ---
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('search');
+  const [isSearching, setIsSearching] = useState(false);
+  const [results, setResults] = useState([]);
+  const [stats, setStats] = useState({ totalSearches: 142, leadsGenerated: 1250 });
+
+  const handleSearch = (keyword, location) => {
+    setIsSearching(true);
+    // Simulate API call / scraping delay
+    setTimeout(() => {
+      const newResults = generateMockResults(keyword, location, 8);
+      setResults((prev) => [...newResults, ...prev]);
+      setStats((prev) => ({
+        totalSearches: prev.totalSearches + 1,
+        leadsGenerated: prev.leadsGenerated + newResults.length
+      }));
+      setIsSearching(false);
+      setActiveTab('results');
+    }, 2000);
+  };
+
+  const handleExport = () => {
+    const headers = ["Business Name", "Location", "Website", "Email", "Decision Maker", "LinkedIn", "Phone"];
+    const csvContent = [
+      headers.join(","),
+      ...results.map(row => 
+        `"${row.name}","${row.location}","${row.website}","${row.email}","${row.decisionMaker}","${row.linkedin}","${row.phone}"`
+      )
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", "leads_export.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  return (
+    <div className="flex min-h-screen bg-slate-950 font-sans text-slate-200">
+      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+      
+      <main className="ml-64 flex-1 p-8">
+        <header className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-2xl font-bold text-white capitalize">{activeTab} Dashboard</h1>
+            <p className="text-slate-500 text-sm">Welcome back, Admin</p>
+          </div>
+          <div className="flex items-center space-x-3">
+            <div className="h-8 w-8 rounded-full bg-emerald-500 flex items-center justify-center font-bold text-slate-900">A</div>
+          </div>
+        </header>
+
+        {activeTab === 'search' && <SearchModule onSearch={handleSearch} isSearching={isSearching} />}
+        {activeTab === 'results' && <ResultsTable data={results} onExport={handleExport} />}
+        {activeTab === 'admin' && <AdminDashboard stats={stats} />}
+      </main>
+    </div>
+  );
+};
+
+export default App;
